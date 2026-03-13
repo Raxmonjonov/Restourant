@@ -1,0 +1,415 @@
+{% extends 'restaurant_app/base.html' %}
+
+{% block title %}Lazzat Restoran - Menyu{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #0F1A14, #1A3828);
+        padding: 5rem 2rem 3rem;
+        text-align: center;
+        border-bottom: 1px solid rgba(255,107,53,0.2);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .page-header::before {
+        content: '';
+        position: absolute;
+        width: 500px; height: 500px;
+        background: radial-gradient(circle, rgba(255,107,53,0.07) 0%, transparent 70%);
+        top: 50%; left: 50%;
+        transform: translate(-50%, -50%);
+    }
+
+    .page-header h1 {
+        font-family: 'Playfair Display', serif;
+        font-size: 2.8rem;
+        font-weight: 900;
+        position: relative;
+        z-index: 2;
+    }
+
+    .page-header h1 span {
+        background: linear-gradient(135deg, #FF6B35, #FFD700);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .page-header p {
+        color: var(--text-muted);
+        position: relative;
+        z-index: 2;
+        margin-top: 0.8rem;
+    }
+
+    .menu-content {
+        max-width: 1300px;
+        margin: 0 auto;
+        padding: 4rem 2rem;
+    }
+
+    .menu-section {
+        margin-bottom: 4rem;
+    }
+
+    .menu-section-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid rgba(255,107,53,0.15);
+    }
+
+    .section-icon {
+        width: 50px; height: 50px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.3rem;
+    }
+
+    .icon-fastfood { background: linear-gradient(135deg, #FF6B35, #FF8C42); color: white; }
+    .icon-national { background: linear-gradient(135deg, #2D9E4E, #4CAF50); color: white; }
+    .icon-dessert { background: linear-gradient(135deg, #E91E8C, #FF4081); color: white; }
+    .icon-drinks { background: linear-gradient(135deg, #1E88E5, #42A5F5); color: white; }
+
+    .menu-section-header h2 {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.8rem;
+        font-weight: 700;
+    }
+
+    .badge-count {
+        background: rgba(255,107,53,0.15);
+        color: var(--primary);
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        margin-left: auto;
+    }
+
+    .foods-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 1.5rem;
+    }
+
+    /* FOOD CARD */
+    .food-card {
+        background: var(--bg-card);
+        border: 1px solid rgba(255,107,53,0.1);
+        border-radius: 20px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .food-card:hover {
+        border-color: rgba(255,107,53,0.35);
+        transform: translateY(-6px);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    }
+
+    .food-image-area {
+        height: 180px;
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(135deg, #1A2E22, #162619);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .food-image-area img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .food-placeholder-icon {
+        font-size: 4rem;
+        opacity: 0.3;
+    }
+
+    .food-placeholder-icon.fastfood { color: #FF6B35; }
+    .food-placeholder-icon.national { color: #4CAF50; }
+    .food-placeholder-icon.dessert { color: #FF4081; }
+    .food-placeholder-icon.drinks { color: #42A5F5; }
+
+    .food-category-badge {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .badge-fastfood { background: rgba(255,107,53,0.9); color: white; }
+    .badge-national { background: rgba(45,158,78,0.9); color: white; }
+    .badge-dessert { background: rgba(233,30,140,0.9); color: white; }
+    .badge-drinks { background: rgba(30,136,229,0.9); color: white; }
+
+    .food-body {
+        padding: 1.3rem;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .food-name {
+        font-size: 1.05rem;
+        font-weight: 700;
+        margin-bottom: 0.4rem;
+        color: var(--text-light);
+    }
+
+    .food-desc {
+        font-size: 0.82rem;
+        color: var(--text-muted);
+        line-height: 1.6;
+        flex: 1;
+        margin-bottom: 1rem;
+    }
+
+    .food-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .food-price {
+        font-size: 1.1rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, #FF6B35, #FFD700);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    /* + Button - bottom right */
+    .btn-add {
+        width: 42px; height: 42px;
+        background: linear-gradient(135deg, #FF6B35, #FFD700);
+        border: none;
+        border-radius: 12px;
+        color: white;
+        font-size: 1.3rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(255,107,53,0.4);
+        text-decoration: none;
+    }
+
+    .btn-add:hover {
+        transform: scale(1.1) rotate(90deg);
+        box-shadow: 0 6px 25px rgba(255,107,53,0.6);
+    }
+
+    .empty-section {
+        text-align: center;
+        padding: 3rem;
+        color: var(--text-muted);
+        background: rgba(255,107,53,0.03);
+        border-radius: 16px;
+        border: 1px dashed rgba(255,107,53,0.15);
+    }
+
+    .empty-section i {
+        font-size: 2.5rem;
+        opacity: 0.3;
+        margin-bottom: 0.8rem;
+        display: block;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Bizning <span>Menyumiz</span></h1>
+    <p>Eng mazali va sifatli taomlarni tanlang</p>
+</div>
+
+<div class="menu-content">
+
+    <!-- FASTFOOD -->
+    <div class="menu-section">
+        <div class="menu-section-header">
+            <div class="section-icon icon-fastfood">
+                <i class="fas fa-burger"></i>
+            </div>
+            <h2>Fast Food</h2>
+            <span class="badge-count"><i class="fas fa-utensils"></i> {{ fastfoods|length }} ta</span>
+        </div>
+        <div class="foods-grid">
+            {% for food in fastfoods %}
+            <div class="food-card">
+                <div class="food-image-area">
+                    {% if food.image %}
+                        <img src="{{ food.image.url }}" alt="{{ food.name }}">
+                    {% else %}
+                        <i class="fas fa-burger food-placeholder-icon fastfood"></i>
+                    {% endif %}
+                    <span class="food-category-badge badge-fastfood">
+                        <i class="fas fa-fire"></i> Fast Food
+                    </span>
+                </div>
+                <div class="food-body">
+                    <div class="food-name">{{ food.name }}</div>
+                    <div class="food-desc">{{ food.description|default:"Mazali va to'yimli taom." }}</div>
+                    <div class="food-footer">
+                        <span class="food-price">{{ food.price|floatformat:0 }} so'm</span>
+                        <a href="{% url 'reservation' food.id %}" class="btn-add" title="Bron qilish">
+                            <i class="fas fa-plus"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="empty-section" style="grid-column: 1/-1;">
+                <i class="fas fa-burger"></i>
+                <p>Fast food bo'limi hozircha bo'sh. Admin paneldan taom qo'shing.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- MILLIY TAOMLAR -->
+    <div class="menu-section">
+        <div class="menu-section-header">
+            <div class="section-icon icon-national">
+                <i class="fas fa-bowl-rice"></i>
+            </div>
+            <h2>Milliy Taomlar</h2>
+            <span class="badge-count"><i class="fas fa-utensils"></i> {{ nationals|length }} ta</span>
+        </div>
+        <div class="foods-grid">
+            {% for food in nationals %}
+            <div class="food-card">
+                <div class="food-image-area">
+                    {% if food.image %}
+                        <img src="{{ food.image.url }}" alt="{{ food.name }}">
+                    {% else %}
+                        <i class="fas fa-bowl-rice food-placeholder-icon national"></i>
+                    {% endif %}
+                    <span class="food-category-badge badge-national">
+                        <i class="fas fa-leaf"></i> Milliy
+                    </span>
+                </div>
+                <div class="food-body">
+                    <div class="food-name">{{ food.name }}</div>
+                    <div class="food-desc">{{ food.description|default:"An'anaviy o'zbek taomlari." }}</div>
+                    <div class="food-footer">
+                        <span class="food-price">{{ food.price|floatformat:0 }} so'm</span>
+                        <a href="{% url 'reservation' food.id %}" class="btn-add" title="Bron qilish">
+                            <i class="fas fa-plus"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="empty-section" style="grid-column: 1/-1;">
+                <i class="fas fa-bowl-rice"></i>
+                <p>Milliy taomlar bo'limi bo'sh. Admin paneldan taom qo'shing.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- SHIRINLIKLAR -->
+    <div class="menu-section">
+        <div class="menu-section-header">
+            <div class="section-icon icon-dessert">
+                <i class="fas fa-cake-candles"></i>
+            </div>
+            <h2>Shirinliklar</h2>
+            <span class="badge-count"><i class="fas fa-utensils"></i> {{ desserts|length }} ta</span>
+        </div>
+        <div class="foods-grid">
+            {% for food in desserts %}
+            <div class="food-card">
+                <div class="food-image-area">
+                    {% if food.image %}
+                        <img src="{{ food.image.url }}" alt="{{ food.name }}">
+                    {% else %}
+                        <i class="fas fa-cake-candles food-placeholder-icon dessert"></i>
+                    {% endif %}
+                    <span class="food-category-badge badge-dessert">
+                        <i class="fas fa-star"></i> Shirinlik
+                    </span>
+                </div>
+                <div class="food-body">
+                    <div class="food-name">{{ food.name }}</div>
+                    <div class="food-desc">{{ food.description|default:"Noyob va mazali shirinlik." }}</div>
+                    <div class="food-footer">
+                        <span class="food-price">{{ food.price|floatformat:0 }} so'm</span>
+                        <a href="{% url 'reservation' food.id %}" class="btn-add" title="Bron qilish">
+                            <i class="fas fa-plus"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="empty-section" style="grid-column: 1/-1;">
+                <i class="fas fa-cake-candles"></i>
+                <p>Shirinliklar bo'limi bo'sh. Admin paneldan taom qo'shing.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- ICHIMLIKLAR -->
+    <div class="menu-section">
+        <div class="menu-section-header">
+            <div class="section-icon icon-drinks">
+                <i class="fas fa-mug-hot"></i>
+            </div>
+            <h2>Ichimliklar</h2>
+            <span class="badge-count"><i class="fas fa-utensils"></i> {{ drinks|length }} ta</span>
+        </div>
+        <div class="foods-grid">
+            {% for food in drinks %}
+            <div class="food-card">
+                <div class="food-image-area">
+                    {% if food.image %}
+                        <img src="{{ food.image.url }}" alt="{{ food.name }}">
+                    {% else %}
+                        <i class="fas fa-mug-hot food-placeholder-icon drinks"></i>
+                    {% endif %}
+                    <span class="food-category-badge badge-drinks">
+                        <i class="fas fa-droplet"></i> Ichimlik
+                    </span>
+                </div>
+                <div class="food-body">
+                    <div class="food-name">{{ food.name }}</div>
+                    <div class="food-desc">{{ food.description|default:"Yangilantiruvchi ichimlik." }}</div>
+                    <div class="food-footer">
+                        <span class="food-price">{{ food.price|floatformat:0 }} so'm</span>
+                        <a href="{% url 'reservation' food.id %}" class="btn-add" title="Bron qilish">
+                            <i class="fas fa-plus"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="empty-section" style="grid-column: 1/-1;">
+                <i class="fas fa-mug-hot"></i>
+                <p>Ichimliklar bo'limi bo'sh. Admin paneldan taom qo'shing.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,433 @@
+{% extends 'restaurant_app/base.html' %}
+
+{% block title %}Lazzat Restoran - Haqimizda{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        background: linear-gradient(135deg, #0F1A14, #1A3828);
+        padding: 6rem 2rem 4rem;
+        text-align: center;
+        border-bottom: 1px solid rgba(255,107,53,0.2);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .page-header::before {
+        content: '';
+        position: absolute;
+        width: 600px; height: 600px;
+        background: radial-gradient(circle, rgba(255,107,53,0.07) 0%, transparent 70%);
+        top: 50%; left: 50%;
+        transform: translate(-50%, -50%);
+    }
+
+    .page-header-content { position: relative; z-index: 2; }
+
+    .page-header h1 {
+        font-family: 'Playfair Display', serif;
+        font-size: 3rem;
+        font-weight: 900;
+        margin-bottom: 1rem;
+    }
+
+    .page-header h1 span {
+        background: linear-gradient(135deg, #FF6B35, #FFD700);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .page-header p {
+        color: var(--text-muted);
+        font-size: 1.1rem;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .about-content {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 5rem 2rem;
+    }
+
+    /* Timeline */
+    .timeline-section {
+        margin-bottom: 5rem;
+    }
+
+    .section-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(255,107,53,0.1);
+        border: 1px solid rgba(255,107,53,0.3);
+        padding: 6px 16px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        color: var(--primary);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 1.5rem;
+    }
+
+    .timeline-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 3rem;
+    }
+
+    .timeline {
+        position: relative;
+        padding-left: 3rem;
+    }
+
+    .timeline::before {
+        content: '';
+        position: absolute;
+        left: 12px;
+        top: 0; bottom: 0;
+        width: 2px;
+        background: linear-gradient(to bottom, var(--primary), transparent);
+    }
+
+    .timeline-item {
+        position: relative;
+        margin-bottom: 2.5rem;
+        background: var(--bg-card);
+        border: 1px solid rgba(255,107,53,0.1);
+        border-radius: 16px;
+        padding: 1.8rem;
+        transition: all 0.3s ease;
+    }
+
+    .timeline-item:hover {
+        border-color: rgba(255,107,53,0.3);
+        transform: translateX(5px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+
+    .timeline-dot {
+        position: absolute;
+        left: -2.7rem;
+        top: 1.5rem;
+        width: 24px; height: 24px;
+        background: var(--primary);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.65rem;
+        color: white;
+        box-shadow: 0 0 15px rgba(255,107,53,0.5);
+    }
+
+    .timeline-year {
+        font-size: 0.8rem;
+        color: var(--primary);
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .timeline-item h3 {
+        font-size: 1.1rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        color: var(--text-light);
+    }
+
+    .timeline-item p {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        line-height: 1.7;
+    }
+
+    /* Info cards */
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 5rem;
+    }
+
+    .info-card {
+        background: var(--bg-card);
+        border: 1px solid rgba(255,107,53,0.1);
+        border-radius: 20px;
+        padding: 2.5rem;
+        transition: all 0.3s ease;
+    }
+
+    .info-card:hover {
+        border-color: rgba(255,107,53,0.3);
+        transform: translateY(-5px);
+        box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+    }
+
+    .info-card-icon {
+        width: 56px; height: 56px;
+        background: linear-gradient(135deg, rgba(255,107,53,0.2), rgba(255,215,0,0.1));
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.4rem;
+        color: var(--primary);
+        margin-bottom: 1.5rem;
+    }
+
+    .info-card h3 {
+        font-size: 1.1rem;
+        font-weight: 700;
+        margin-bottom: 0.8rem;
+    }
+
+    .info-card p, .info-card a {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        line-height: 1.7;
+        text-decoration: none;
+    }
+
+    .info-card a:hover { color: var(--primary); }
+
+    /* Location map */
+    .location-section {
+        background: var(--bg-card);
+        border: 1px solid rgba(255,107,53,0.1);
+        border-radius: 24px;
+        overflow: hidden;
+        margin-bottom: 4rem;
+    }
+
+    .location-header {
+        padding: 2rem 2.5rem 1.5rem;
+        border-bottom: 1px solid rgba(255,107,53,0.1);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .location-header i {
+        font-size: 1.5rem;
+        color: var(--primary);
+    }
+
+    .location-header h2 {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.5rem;
+        font-weight: 700;
+    }
+
+    .map-placeholder {
+        background: #162619;
+        padding: 3rem 2.5rem;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+    }
+
+    .map-visual {
+        background: linear-gradient(135deg, #1A2E22, #0F1A14);
+        border: 2px dashed rgba(255,107,53,0.2);
+        border-radius: 16px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 3rem;
+        min-height: 250px;
+        gap: 1rem;
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        text-align: center;
+    }
+
+    .map-visual i {
+        font-size: 3rem;
+        color: var(--primary);
+        opacity: 0.6;
+    }
+
+    .map-details {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+    }
+
+    .map-detail-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+
+    .detail-icon {
+        width: 44px; height: 44px;
+        background: rgba(255,107,53,0.1);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        color: var(--primary);
+        flex-shrink: 0;
+    }
+
+    .detail-info h4 {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        margin-bottom: 3px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .detail-info p {
+        font-size: 0.95rem;
+        font-weight: 500;
+        color: var(--text-light);
+    }
+
+    @media (max-width: 600px) {
+        .map-placeholder { grid-template-columns: 1fr; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-content">
+        <h1>Biz <span>Haqimizda</span></h1>
+        <p>Lazzat restorani tarixi, manzili va faoliyati haqida to'liq ma'lumot</p>
+    </div>
+</div>
+
+<div class="about-content">
+    <!-- Quick Info Cards -->
+    <div class="info-grid">
+        <div class="info-card">
+            <div class="info-card-icon"><i class="fas fa-calendar-days"></i></div>
+            <h3>Sayt Ochilgan Sana</h3>
+            <p>Rasmiy veb-saytimiz <strong style="color: var(--accent);">2022-yil 15-mart</strong>da ishga tushdi. O'sha kundan beri minglab mijozlarimiz onlayn bronlash imkoniyatidan foydalanmoqda.</p>
+        </div>
+        <div class="info-card">
+            <div class="info-card-icon"><i class="fas fa-store"></i></div>
+            <h3>Restoran Ochilgan Sana</h3>
+            <p>Lazzat restoran o'z faoliyatini <strong style="color: var(--accent);">2019-yil 1-aprel</strong>da boshladi. 5 yil davomida Toshkentda eng yaxshi restoran sifatida tan olindi.</p>
+        </div>
+        <div class="info-card">
+            <div class="info-card-icon"><i class="fas fa-clock"></i></div>
+            <h3>Ish Vaqti</h3>
+            <p>Dushanba — Yakshanba<br>
+            <strong style="color: var(--accent);">08:00 — 23:00</strong><br>
+            Bayram kunlari ham ochiq. Kechki soat 22:30 gacha buyurtma qabul qilinadi.</p>
+        </div>
+        <div class="info-card">
+            <div class="info-card-icon"><i class="fas fa-phone"></i></div>
+            <h3>Bog'lanish</h3>
+            <p>
+                <a href="tel:+998712345678"><i class="fas fa-phone" style="color: var(--primary);"></i> +998 71 234 56 78</a><br>
+                <a href="tel:+998901234567"><i class="fas fa-mobile" style="color: var(--primary);"></i> +998 90 123 45 67</a><br>
+                <a href="mailto:info@lazzat.uz"><i class="fas fa-envelope" style="color: var(--primary);"></i> info@lazzat.uz</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- Timeline -->
+    <div class="timeline-section">
+        <div class="section-label">
+            <i class="fas fa-timeline"></i> Tariximiz
+        </div>
+        <h2 class="timeline-title">Lazzat Restoran Tarixi</h2>
+        <div class="timeline">
+            <div class="timeline-item">
+                <div class="timeline-dot"><i class="fas fa-flag"></i></div>
+                <div class="timeline-year"><i class="fas fa-calendar"></i> 2019 - Aprel</div>
+                <h3>Restoran Ochildi</h3>
+                <p>Lazzat restoran Toshkentning markazida 25 stol va 10 nafar xodim bilan o'z eshiklarini ochdi. Birinchi kuni 100 dan ortiq mehmon tashrif buyurdi.</p>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-dot"><i class="fas fa-trophy"></i></div>
+                <div class="timeline-year"><i class="fas fa-calendar"></i> 2020 - Yanvar</div>
+                <h3>Birinchi Mukofot</h3>
+                <p>"Toshkentning Eng Yaxshi Yangi Restoran" mukofotini qo'lga kiritdik. Bu bizni yanada ishlashga undadi.</p>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-dot"><i class="fas fa-expand"></i></div>
+                <div class="timeline-year"><i class="fas fa-calendar"></i> 2021 - Iyun</div>
+                <h3>Kengaytirildi</h3>
+                <p>Zalimizni kengaytirib, 50 nafar mehmon sig'adigan VIP xonalar qo'shdik. Yangi oshxona jihozlari o'rnatildi.</p>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-dot"><i class="fas fa-globe"></i></div>
+                <div class="timeline-year"><i class="fas fa-calendar"></i> 2022 - Mart</div>
+                <h3>Rasmiy Veb-sayt Ishga Tushdi</h3>
+                <p>lazzat.uz domenida rasmiy saytimiz ishga tushdi. Onlayn bronlash, menyu ko'rish va mijozlar xizmatini taqdim eta boshladik.</p>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-dot"><i class="fas fa-star"></i></div>
+                <div class="timeline-year"><i class="fas fa-calendar"></i> 2024 - Bugun</div>
+                <h3>10,000+ Mamnun Mijoz</h3>
+                <p>Bugun bizda 10,000 dan ortiq doimiy mijoz mavjud. Toshkent restoran reytingida birinchi o'rinni egallashdan faxrlanamiz.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Location -->
+    <div class="location-section">
+        <div class="location-header">
+            <i class="fas fa-location-dot"></i>
+            <h2>Manzilimiz</h2>
+        </div>
+        <div class="map-placeholder">
+            <div class="map-visual">
+                <i class="fas fa-map-location-dot"></i>
+                <strong style="color: var(--text-light);">Xarita</strong>
+                <p>Toshkent sh., Mirzo Ulug'bek ko'chasi, 42-uy<br>Google Maps: "Lazzat Restoran" deb qidiring</p>
+            </div>
+            <div class="map-details">
+                <div class="map-detail-item">
+                    <div class="detail-icon"><i class="fas fa-location-dot"></i></div>
+                    <div class="detail-info">
+                        <h4>Manzil</h4>
+                        <p>Toshkent sh., Mirzo Ulug'bek ko'chasi, 42-uy</p>
+                    </div>
+                </div>
+                <div class="map-detail-item">
+                    <div class="detail-icon"><i class="fas fa-train-subway"></i></div>
+                    <div class="detail-info">
+                        <h4>Metro</h4>
+                        <p>Mirzo Ulug'bek metro bekati (2 daqiqa yurish)</p>
+                    </div>
+                </div>
+                <div class="map-detail-item">
+                    <div class="detail-icon"><i class="fas fa-car"></i></div>
+                    <div class="detail-info">
+                        <h4>Avtoturargoh</h4>
+                        <p>20 ta bepul avtoturargoh joyi mavjud</p>
+                    </div>
+                </div>
+                <div class="map-detail-item">
+                    <div class="detail-icon"><i class="fas fa-bus"></i></div>
+                    <div class="detail-info">
+                        <h4>Jamoat Transporti</h4>
+                        <p>10, 25, 38, 52-avtobus bekatlar yaqin</p>
+                    </div>
+                </div>
+                <div class="map-detail-item">
+                    <div class="detail-icon"><i class="fas fa-clock"></i></div>
+                    <div class="detail-info">
+                        <h4>Ish Vaqti</h4>
+                        <p>Har kuni: 08:00 — 23:00</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

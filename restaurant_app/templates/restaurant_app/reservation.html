@@ -1,0 +1,870 @@
+{% extends 'restaurant_app/base.html' %}
+
+{% block title %}Lazzat Restoran - Stol Band Qilish{% endblock %}
+
+{% block extra_css %}
+<style>
+    .reservation-wrap {
+        max-width: 1300px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    /* HEADER */
+    .res-header {
+        background: linear-gradient(135deg, var(--bg-card), #1A3828);
+        border: 1px solid rgba(255,107,53,0.15);
+        border-radius: 24px;
+        padding: 2.5rem;
+        margin-bottom: 2.5rem;
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+        flex-wrap: wrap;
+    }
+
+    .selected-food-info {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        flex: 1;
+    }
+
+    .food-icon-large {
+        width: 70px; height: 70px;
+        background: rgba(255,107,53,0.15);
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        color: var(--primary);
+        flex-shrink: 0;
+    }
+
+    .food-info-text h2 {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.5rem;
+        font-weight: 700;
+    }
+
+    .food-info-text p {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        margin-top: 4px;
+    }
+
+    .food-info-text .price {
+        font-size: 1.2rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, #FF6B35, #FFD700);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-top: 4px;
+    }
+
+    .res-header-actions {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+    }
+
+    .legend {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.85rem;
+        color: var(--text-muted);
+    }
+
+    .legend-dot {
+        width: 14px; height: 14px;
+        border-radius: 4px;
+    }
+
+    .dot-free { background: rgba(76,175,80,0.7); }
+    .dot-busy { background: rgba(244,67,54,0.7); }
+    .dot-selected { background: var(--primary); }
+
+    /* TABLES GRID */
+    .tables-section {
+        margin-bottom: 3rem;
+    }
+
+    .tables-section h3 {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .tables-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 1rem;
+    }
+
+    .table-card {
+        background: var(--bg-card);
+        border: 2px solid rgba(76,175,80,0.3);
+        border-radius: 16px;
+        padding: 1.2rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+        user-select: none;
+    }
+
+    .table-card:hover:not(.busy) {
+        border-color: var(--primary);
+        transform: translateY(-4px);
+        box-shadow: 0 10px 30px rgba(255,107,53,0.2);
+        background: rgba(255,107,53,0.05);
+    }
+
+    .table-card.busy {
+        border-color: rgba(244,67,54,0.3);
+        cursor: not-allowed;
+        opacity: 0.65;
+    }
+
+    .table-card.selected {
+        border-color: var(--primary);
+        background: rgba(255,107,53,0.1);
+        box-shadow: 0 0 0 3px rgba(255,107,53,0.2);
+    }
+
+    .table-number {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.5rem;
+        font-weight: 900;
+        color: var(--text-light);
+        line-height: 1;
+        margin-bottom: 4px;
+    }
+
+    .table-icon {
+        font-size: 1.8rem;
+        margin-bottom: 6px;
+        display: block;
+    }
+
+    .table-status-text {
+        font-size: 0.72rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .status-free { color: #66BB6A; }
+    .status-busy { color: #EF5350; }
+    .status-selected { color: var(--primary); }
+
+    .table-reserved-badge {
+        position: absolute;
+        top: -6px; right: -6px;
+        width: 20px; height: 20px;
+        background: #F44336;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.6rem;
+        color: white;
+    }
+
+    /* VIP label */
+    .vip-label {
+        position: absolute;
+        top: 6px; left: 6px;
+        background: var(--accent);
+        color: #000;
+        font-size: 0.6rem;
+        font-weight: 800;
+        padding: 1px 5px;
+        border-radius: 4px;
+    }
+
+    @media (max-width: 700px) {
+        .tables-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 450px) {
+        .tables-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* ======= MODAL ======= */
+    .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,0.75);
+        backdrop-filter: blur(10px);
+        z-index: 2000;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+        animation: fadeIn 0.2s ease;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    .modal {
+        background: var(--bg-card);
+        border: 1px solid rgba(255,107,53,0.2);
+        border-radius: 24px;
+        padding: 2.5rem;
+        width: 100%;
+        max-width: 600px;
+        max-height: 90vh;
+        overflow-y: auto;
+        animation: modalIn 0.3s ease;
+        position: relative;
+    }
+
+    @keyframes modalIn {
+        from { transform: scale(0.9) translateY(20px); opacity: 0; }
+        to { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    .modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 2rem;
+    }
+
+    .modal-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.5rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .modal-title i { color: var(--primary); }
+
+    .btn-close {
+        width: 36px; height: 36px;
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 10px;
+        color: var(--text-muted);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        transition: all 0.2s;
+    }
+
+    .btn-close:hover {
+        background: rgba(244,67,54,0.2);
+        color: #F44336;
+        border-color: rgba(244,67,54,0.3);
+    }
+
+    .modal-food-info {
+        background: rgba(255,107,53,0.07);
+        border: 1px solid rgba(255,107,53,0.15);
+        border-radius: 14px;
+        padding: 1rem 1.2rem;
+        margin-bottom: 2rem;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .modal-food-info i {
+        font-size: 1.3rem;
+        color: var(--primary);
+    }
+
+    .modal-food-name {
+        font-weight: 700;
+        color: var(--text-light);
+    }
+
+    .modal-food-price {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+    }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        margin-bottom: 1.2rem;
+    }
+
+    .form-group label {
+        display: block;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 6px;
+    }
+
+    .form-group label i {
+        margin-right: 5px;
+        color: var(--primary);
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 12px 14px;
+        background: rgba(0,0,0,0.3);
+        border: 1.5px solid rgba(255,107,53,0.15);
+        border-radius: 12px;
+        color: var(--text-light);
+        font-size: 0.95rem;
+        font-family: 'Poppins', sans-serif;
+        outline: none;
+        transition: all 0.3s;
+    }
+
+    .form-control:focus {
+        border-color: var(--primary);
+        background: rgba(255,107,53,0.05);
+        box-shadow: 0 0 0 3px rgba(255,107,53,0.1);
+    }
+
+    /* Extra foods button */
+    .btn-extra-foods {
+        width: 100%;
+        padding: 14px;
+        background: rgba(255,215,0,0.08);
+        border: 2px dashed rgba(255,215,0,0.3);
+        border-radius: 14px;
+        color: var(--accent);
+        font-size: 0.95rem;
+        font-weight: 700;
+        font-family: 'Poppins', sans-serif;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin-bottom: 1.5rem;
+        transition: all 0.3s;
+    }
+
+    .btn-extra-foods:hover {
+        background: rgba(255,215,0,0.15);
+        border-color: var(--accent);
+        box-shadow: 0 5px 20px rgba(255,215,0,0.15);
+    }
+
+    /* Extra foods modal */
+    .extra-foods-panel {
+        display: none;
+        background: rgba(0,0,0,0.2);
+        border: 1px solid rgba(255,107,53,0.15);
+        border-radius: 14px;
+        padding: 1.2rem;
+        margin-bottom: 1.5rem;
+        max-height: 250px;
+        overflow-y: auto;
+    }
+
+    .extra-foods-panel.open { display: block; }
+
+    .extra-foods-panel h4 {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 1rem;
+    }
+
+    .extra-food-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .extra-food-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.2s;
+        border: 1px solid transparent;
+    }
+
+    .extra-food-item:hover {
+        background: rgba(255,107,53,0.05);
+        border-color: rgba(255,107,53,0.15);
+    }
+
+    .extra-food-item.selected-extra {
+        background: rgba(255,107,53,0.1);
+        border-color: rgba(255,107,53,0.3);
+    }
+
+    .extra-food-item input[type="checkbox"] {
+        accent-color: var(--primary);
+        width: 16px; height: 16px;
+        cursor: pointer;
+    }
+
+    .extra-food-name {
+        flex: 1;
+        font-size: 0.9rem;
+        color: var(--text-light);
+    }
+
+    .extra-food-price {
+        font-size: 0.82rem;
+        color: var(--primary);
+        font-weight: 600;
+    }
+
+    .extra-food-cat {
+        font-size: 0.72rem;
+        padding: 2px 8px;
+        border-radius: 10px;
+        font-weight: 600;
+    }
+
+    /* Submit button */
+    .btn-reserve {
+        width: 100%;
+        padding: 16px;
+        background: linear-gradient(135deg, #FF6B35, #FFD700);
+        border: none;
+        border-radius: 14px;
+        color: white;
+        font-size: 1rem;
+        font-weight: 700;
+        font-family: 'Poppins', sans-serif;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        transition: all 0.3s;
+        box-shadow: 0 6px 25px rgba(255,107,53,0.35);
+    }
+
+    .btn-reserve:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 35px rgba(255,107,53,0.5);
+    }
+
+    /* Success notification */
+    .success-toast {
+        position: fixed;
+        bottom: 2rem;
+        left: 50%;
+        transform: translateX(-50%) translateY(100px);
+        background: linear-gradient(135deg, #2D9E4E, #4CAF50);
+        color: white;
+        padding: 16px 28px;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 0.95rem;
+        z-index: 9999;
+        transition: transform 0.4s cubic-bezier(0.68,-0.55,0.27,1.55);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        white-space: nowrap;
+    }
+
+    .success-toast.show { transform: translateX(-50%) translateY(0); }
+
+    .error-toast {
+        position: fixed;
+        bottom: 2rem;
+        left: 50%;
+        transform: translateX(-50%) translateY(100px);
+        background: linear-gradient(135deg, #C62828, #F44336);
+        color: white;
+        padding: 16px 28px;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 0.95rem;
+        z-index: 9999;
+        transition: transform 0.4s cubic-bezier(0.68,-0.55,0.27,1.55);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+    }
+
+    .error-toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="reservation-wrap">
+    <!-- Header -->
+    <div class="res-header">
+        <div class="selected-food-info">
+            <div class="food-icon-large">
+                <i class="fas fa-{% if food.category == 'fastfood' %}burger{% elif food.category == 'national' %}bowl-rice{% elif food.category == 'dessert' %}cake-candles{% else %}mug-hot{% endif %}"></i>
+            </div>
+            <div class="food-info-text">
+                <div style="font-size:0.8rem; color: var(--primary); font-weight:700; text-transform:uppercase; letter-spacing:1px; margin-bottom:4px;">
+                    <i class="fas fa-calendar-check"></i> Stol Band Qilish
+                </div>
+                <h2>{{ food.name }}</h2>
+                <p>{{ food.description|default:"Sizga eng sifatli xizmat ko'rsatamiz" }}</p>
+                <div class="price">{{ food.price|floatformat:0 }} so'm</div>
+            </div>
+        </div>
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-dot dot-free"></div>
+                <span>Bo'sh stol</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-dot dot-busy"></div>
+                <span>Band stol</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-dot dot-selected"></div>
+                <span>Tanlangan</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tables -->
+    <div class="tables-section">
+        <h3>
+            <i class="fas fa-chair" style="color: var(--primary);"></i>
+            Stol Tanlang
+            <span style="font-size:0.9rem; color: var(--text-muted); font-weight:400;">(25 ta joy)</span>
+        </h3>
+        <div class="tables-grid">
+            {% for table in tables %}
+            <div class="table-card {% if table.number in reserved_tables %}busy{% endif %}"
+                 id="table-{{ table.number }}"
+                 onclick="selectTable({{ table.number }}, this)"
+                 data-table="{{ table.number }}">
+                {% if table.is_vip %}
+                <div class="vip-label">VIP</div>
+                {% endif %}
+                <span class="table-icon">
+                    <i class="fas fa-chair" style="color: {% if table.is_vip %}var(--accent){% else %}var(--primary){% endif %}; opacity: 0.7;"></i>
+                </span>
+                <div class="table-number">{{ table.number }}</div>
+                <div class="table-status-text status-free" id="status-{{ table.number }}">Bo'sh</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- RESERVATION MODAL -->
+<div class="modal-overlay" id="reservationModal">
+    <div class="modal">
+        <div class="modal-header">
+            <div class="modal-title">
+                <i class="fas fa-calendar-plus"></i>
+                Stol Band Qilish
+            </div>
+            <button class="btn-close" onclick="closeModal()">
+                <i class="fas fa-xmark"></i>
+            </button>
+        </div>
+
+        <!-- Selected food info -->
+        <div class="modal-food-info">
+            <i class="fas fa-utensils"></i>
+            <div>
+                <div class="modal-food-name" id="modal-food-name">{{ food.name }}</div>
+                <div class="modal-food-price">{{ food.price|floatformat:0 }} so'm &nbsp;·&nbsp; <span id="modal-table-info">Stol #-</span></div>
+            </div>
+        </div>
+
+        <!-- Date & Time -->
+        <div class="form-row">
+            <div class="form-group">
+                <label><i class="fas fa-calendar"></i> Sana</label>
+                <input type="date" id="res-date" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label><i class="fas fa-clock"></i> Vaqt</label>
+                <input type="time" id="res-time" class="form-control" required min="08:00" max="22:30">
+            </div>
+        </div>
+
+        <!-- Extra foods button -->
+        <button class="btn-extra-foods" onclick="toggleExtraFoods()">
+            <i class="fas fa-plus-circle"></i>
+            Qo'shimcha Taomlar
+            <i class="fas fa-chevron-down" id="extra-chevron"></i>
+        </button>
+
+        <!-- Extra foods list -->
+        <div class="extra-foods-panel" id="extraFoodsPanel">
+            <h4><i class="fas fa-bowl-food"></i> Qo'shimcha taom tanlang (ixtiyoriy)</h4>
+            <div class="extra-food-list">
+                {% for f in all_foods %}
+                {% if f.id != food.id %}
+                <label class="extra-food-item" for="ef-{{ f.id }}">
+                    <input type="checkbox" id="ef-{{ f.id }}" value="{{ f.id }}" onchange="toggleExtraItem(this)">
+                    <span class="extra-food-name">
+                        <i class="fas fa-{% if f.category == 'fastfood' %}burger{% elif f.category == 'national' %}bowl-rice{% elif f.category == 'dessert' %}cake-candles{% else %}mug-hot{% endif %}" 
+                           style="font-size:0.8rem; margin-right:6px; opacity:0.6;"></i>
+                        {{ f.name }}
+                    </span>
+                    <span class="extra-food-price">{{ f.price|floatformat:0 }} so'm</span>
+                </label>
+                {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Submit -->
+        <button class="btn-reserve" onclick="submitReservation()">
+            <i class="fas fa-check-circle"></i>
+            Stol Bandlash
+        </button>
+    </div>
+</div>
+
+<!-- Toasts -->
+<div class="success-toast" id="successToast">
+    <i class="fas fa-check-circle"></i>
+    <span id="successMsg">Stol muvaffaqiyatli band qilindi!</span>
+</div>
+<div class="error-toast" id="errorToast">
+    <i class="fas fa-triangle-exclamation"></i>
+    <span id="errorMsg">Xatolik yuz berdi!</span>
+</div>
+
+<script>
+    const tableReservations = {{ table_reservations_json|safe }};
+    const foodId = {{ food.id }};
+    let selectedTable = null;
+
+    // Set min date to today
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('res-date').min = today;
+    document.getElementById('res-date').value = today;
+
+    // Mark busy tables based on existing reservations
+    function refreshTableStatuses() {
+        Object.keys(tableReservations).forEach(tableNum => {
+            const card = document.getElementById('table-' + tableNum);
+            const statusEl = document.getElementById('status-' + tableNum);
+            if (card && tableReservations[tableNum].length > 0) {
+                card.classList.add('busy');
+                if (statusEl) {
+                    statusEl.textContent = 'Band';
+                    statusEl.className = 'table-status-text status-busy';
+                }
+                // Add red badge
+                if (!card.querySelector('.table-reserved-badge')) {
+                    const badge = document.createElement('div');
+                    badge.className = 'table-reserved-badge';
+                    badge.innerHTML = '<i class="fas fa-lock"></i>';
+                    card.appendChild(badge);
+                }
+            }
+        });
+    }
+
+    refreshTableStatuses();
+
+    function selectTable(tableNum, card) {
+        if (card.classList.contains('busy')) return;
+
+        // Deselect previous
+        if (selectedTable) {
+            const prev = document.getElementById('table-' + selectedTable);
+            if (prev) {
+                prev.classList.remove('selected');
+                const prevStatus = document.getElementById('status-' + selectedTable);
+                if (prevStatus) {
+                    prevStatus.textContent = 'Bo\'sh';
+                    prevStatus.className = 'table-status-text status-free';
+                }
+            }
+        }
+
+        selectedTable = tableNum;
+        card.classList.add('selected');
+        const statusEl = document.getElementById('status-' + tableNum);
+        if (statusEl) {
+            statusEl.textContent = 'Tanlangan';
+            statusEl.className = 'table-status-text status-selected';
+        }
+
+        // Update modal info
+        document.getElementById('modal-table-info').textContent = 'Stol #' + tableNum;
+
+        // Open modal
+        document.getElementById('reservationModal').classList.add('open');
+    }
+
+    function closeModal() {
+        document.getElementById('reservationModal').classList.remove('open');
+        // Deselect table
+        if (selectedTable) {
+            const card = document.getElementById('table-' + selectedTable);
+            if (card) {
+                card.classList.remove('selected');
+                const statusEl = document.getElementById('status-' + selectedTable);
+                if (statusEl) {
+                    statusEl.textContent = 'Bo\'sh';
+                    statusEl.className = 'table-status-text status-free';
+                }
+            }
+            selectedTable = null;
+        }
+    }
+
+    function toggleExtraFoods() {
+        const panel = document.getElementById('extraFoodsPanel');
+        const chevron = document.getElementById('extra-chevron');
+        panel.classList.toggle('open');
+        if (panel.classList.contains('open')) {
+            chevron.style.transform = 'rotate(180deg)';
+        } else {
+            chevron.style.transform = '';
+        }
+    }
+
+    function toggleExtraItem(checkbox) {
+        const item = checkbox.closest('.extra-food-item');
+        if (checkbox.checked) {
+            item.classList.add('selected-extra');
+        } else {
+            item.classList.remove('selected-extra');
+        }
+    }
+
+    function submitReservation() {
+        if (!selectedTable) {
+            showError('Iltimos, stol tanlang!');
+            return;
+        }
+
+        const date = document.getElementById('res-date').value;
+        const time = document.getElementById('res-time').value;
+
+        if (!date || !time) {
+            showError('Sana va vaqtni kiriting!');
+            return;
+        }
+
+        // Time validation
+        const [h, m] = time.split(':').map(Number);
+        if (h < 8 || (h === 22 && m > 30) || h > 22) {
+            showError('Ish vaqti: 08:00 - 22:30');
+            return;
+        }
+
+        const extraFoods = [];
+        document.querySelectorAll('#extraFoodsPanel input[type="checkbox"]:checked').forEach(cb => {
+            extraFoods.push(parseInt(cb.value));
+        });
+
+        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]') ?
+            document.querySelector('[name=csrfmiddlewaretoken]').value :
+            getCookie('csrftoken');
+
+        fetch('/api/create-reservation/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrfToken,
+            },
+            body: JSON.stringify({
+                table_number: selectedTable,
+                food_id: foodId,
+                date: date,
+                time: time,
+                extra_foods: extraFoods,
+            })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                closeModal();
+                showSuccess(data.message);
+                // Mark table as busy
+                const card = document.getElementById('table-' + selectedTable);
+                if (card) {
+                    card.classList.add('busy');
+                    const statusEl = document.getElementById('status-' + selectedTable);
+                    if (statusEl) {
+                        statusEl.textContent = 'Band';
+                        statusEl.className = 'table-status-text status-busy';
+                    }
+                    if (!card.querySelector('.table-reserved-badge')) {
+                        const badge = document.createElement('div');
+                        badge.className = 'table-reserved-badge';
+                        badge.innerHTML = '<i class="fas fa-lock"></i>';
+                        card.appendChild(badge);
+                    }
+                }
+                selectedTable = null;
+            } else {
+                showError(data.message);
+            }
+        })
+        .catch(() => showError("Server bilan muammo!"));
+    }
+
+    function showSuccess(msg) {
+        const toast = document.getElementById('successToast');
+        document.getElementById('successMsg').textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 3500);
+    }
+
+    function showError(msg) {
+        const toast = document.getElementById('errorToast');
+        document.getElementById('errorMsg').textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 3500);
+    }
+
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    // Close modal on overlay click
+    document.getElementById('reservationModal').addEventListener('click', function(e) {
+        if (e.target === this) closeModal();
+    });
+</script>
+
+{% csrf_token %}
+{% endblock %}
